@@ -23,6 +23,7 @@ let root: string;
 let handler: Handler;
 let upstream: ReturnType<typeof createServer>;
 let initialRevision: string;
+let artifactId: string;
 let sessionId: string | undefined;
 const mainRequests: any[] = [];
 
@@ -61,6 +62,7 @@ beforeEach(async () => {
   const original = await syncWorkSourceArtifacts({ projectRoot: root, workId: "gallery", accept: true,
     writes: [{ relativePath: "works/gallery/source/script.md", content: ORIGINAL }] });
   initialRevision = original.artifacts[0]!.currentRevisionId!;
+  artifactId = original.artifacts[0]!.id;
 });
 
 afterEach(async () => {
@@ -81,22 +83,40 @@ async function openSession(app: ReturnType<typeof createStudioServer>) {
   };
 }
 
-/** The wrong turn writes the artifact, then closes the turn. */
+/** Answer the host's structured worker calls for a whole-document revision. */
+function answerWorker(body: any, res: ServerResponse): boolean {
+  switch (body.tools?.[0]?.function?.name) {
+    case "submit_requested_operations":
+      respondTool(res, "submit_requested_operations", { editSubjects: [], currentReviewSubjects: [], coverStorySourceQuote: "", playableExportQuote: "", packageQuote: "", generateCoverQuote: "", coverQuote: "", sourceBindingQuote: "", sourceUseQuote: "", preDraftReviewQuote: "", contentReviewQuote: "", exportQuote: "" });
+      return true;
+    case "submit_edit_location":
+      respondTool(res, "submit_edit_location", { location: { kind: "document" } });
+      return true;
+    case "submit_artifact_revision":
+      respondTool(res, "submit_artifact_revision", { range_0_content: WRONG_DRAFT });
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** The wrong turn revises the artifact, then closes the turn. */
 function writeWrongDraftThenFinish(): Handler {
   let calls = 0;
   return (body, _req, res) => {
+    if (answerWorker(body, res)) return;
     if (!body.tools?.some((tool: any) => tool.function?.name === "finish_turn")) {
       res.writeHead(500); res.end(); return;
     }
     if (calls++ === 0) {
-      respondTool(res, "workspace__replace_work_artifact", { path: "source/script.md", content: WRONG_DRAFT, expectedRevisionId: initialRevision });
+      respondTool(res, "workspace__revise_work_artifact", { artifactId, instruction: WRONG_INSTRUCTION });
       return;
     }
     respondTool(res, "finish_turn", { status: "blocked", message: "Draft replaced; awaiting review." });
   };
 }
 
-const finishOnly: Handler = (_body, _req, res) => respondTool(res, "finish_turn", { status: "blocked", message: "Noted." });
+const finishOnly: Handler = (body, _req, res) => answerWorker(body, res) || respondTool(res, "finish_turn", { status: "blocked", message: "Noted." });
 
 it("refuses to restore files while another session on the same Work has a running reply", async () => {
   handler = writeWrongDraftThenFinish();
