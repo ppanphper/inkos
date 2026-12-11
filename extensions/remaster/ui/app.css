@@ -1,0 +1,119 @@
+/* Colors, radius and font come from Studio's stylesheet (CSS variables only). */
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 24px 8px;
+}
+h1 { margin: 0; font-size: 26px; font-weight: 600; font-style: normal; font-family: inherit; }
+h2 { margin: 28px 0 12px; font-size: 19px; font-weight: 600; }
+a { color: var(--primary); }
+main { max-width: 1100px; margin: 0 auto; padding: 0 24px 48px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+}
+.form label, .field { display: grid; gap: 4px; font-size: 14px; color: var(--muted-foreground); }
+.form .models, .form details, .form .actions, .form .error { grid-column: 1 / -1; }
+.field-label { font-size: 14px; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; }
+.row select { flex: 0 0 180px; }
+/* Grid cells must be allowed to shrink, or long values overflow into the next cell. */
+.form > label, .field, .row > * { min-width: 0; }
+.form label > input:not([type="checkbox"]), .form label > select { width: 100%; }
+.check { display: flex !important; align-items: center; gap: 8px; color: var(--foreground) !important; }
+details { color: var(--muted-foreground); }
+details[open] { display: grid; gap: 12px; }
+summary { cursor: pointer; font-size: 14px; }
+
+input, select {
+  font: inherit;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  padding: 6px 10px;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+input[type="checkbox"] { min-height: auto; width: 16px; height: 16px; accent-color: var(--primary); }
+input[type="file"] { padding: 5px 8px; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground, var(--background));
+  padding: 6px 16px;
+  min-height: 36px;
+  cursor: pointer;
+}
+button.secondary, button.link {
+  background: transparent;
+  color: var(--foreground);
+  border-color: var(--border);
+}
+button.link { border: 0; padding: 0 4px; min-height: auto; font-weight: 500; color: var(--primary); }
+button:disabled { opacity: 0.55; cursor: default; }
+.hint { font-size: 13px; color: var(--muted-foreground); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 600; color: var(--muted-foreground); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+td.ops { white-space: nowrap; text-align: right; }
+td.ops > * + * { margin-left: 8px; }
+.sub { color: var(--muted-foreground); font-size: 13px; }
+
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; border: 1px solid var(--border); }
+.badge.running { border-color: var(--primary); color: var(--primary); }
+.badge.failed, .badge.locked { border-color: var(--destructive); color: var(--destructive); }
+.badge.done { background: var(--muted); }
+
+.detail td { background: var(--muted); }
+.detail table { margin-bottom: 8px; }
+.log {
+  margin: 8px 0 0;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 12.5px;
+  line-height: 1.45;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  padding: 8px 10px;
+}
+.error { color: var(--destructive); margin: 0; }
+.empty { color: var(--muted-foreground); margin: 4px 0; }
+.status { margin: 0; }
+#names ul { margin: 0; padding-left: 20px; font-size: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

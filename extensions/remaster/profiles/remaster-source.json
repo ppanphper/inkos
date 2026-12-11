@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "id": "remaster-source",
+  "title": "Remaster source",
+  "description": "拆书结果、题材推荐与改编方案",
+  "capabilityIds": ["workspace"],
+  "requiredSkillIds": ["inkos-remaster"],
+  "recommendedSkillIds": [],
+  "artifactKinds": ["file"],
+  "confirmation": { "inferredMutation": "execute", "explicitRecoverableMutation": "execute", "destructiveMutation": "confirm" },
+  "contextRecipe": { "id": "remaster-source", "sourceIds": ["task", "skills", "work"] },
+  "artifactSchemas": {},
+  "qualityCriteria": [],
+  "production": {}
+}
